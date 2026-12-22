@@ -1,0 +1,15 @@
+# dependencies and builds
+node_modules/
+dist/
+
+# secrets and local data
+.env
+backend/cdn-local/
+database/data/*
+!database/data/.gitkeep
+
+# logs and local tool output
+*.log
+.perf-log.json
+.DS_Store
+Thumbs.db
