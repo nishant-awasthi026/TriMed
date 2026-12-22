@@ -88,14 +88,7 @@ The insight screenshot uses demo data from `npm run seed`.
 
 ## How it works
 
-```
-Owner dashboard  --(JWT cookie)-->  Express API  -->  SQLite (source of truth)
-                                         |
-                                         +--> builds <shop>-details.json and <shop>-stock.json
-                                         +--> uploads them to the CDN (local folder or S3 / R2)
-
-Customer scans QR  -->  /<shop-id>  -->  one static template reads the JSON files from the CDN
-```
+<img src="docs/media/architecture.png" alt="TriMed architecture: shop owner and customer, backend (Auth, checkLogin, SQLite, site route) and CDN with the QR and JSON files" width="100%">
 
 - **Database first, then the file.** A save writes to SQLite and marks the shop as `needs_publish`. The public JSON is rebuilt with one query, uploaded with retries, then the flag is cleared. A "Retry" button covers failed uploads.
 - **The shop id comes only from the JWT.** No endpoint takes it from the URL or body, and every query is scoped with `WHERE store_id = ?`.
