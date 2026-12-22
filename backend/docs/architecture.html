@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medical shop websites: detailed architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;600;700&family=Red+Hat+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1313);--ink:light-dark(#181c1c,#e4ebea);--mut:light-dark(#4a5756,#a3b3b1);--teal:light-dark(#005454,#5cc4c0);--tint:light-dark(#e7f1f0,#15292a);--rule:light-dark(#cfdad9,#2b3b3b);--red:light-dark(#c8102e,#ff8080);--band:light-dark(#005454,#0b3535);--code:light-dark(#f3f7f7,#131b1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+code,pre{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.88em}
+h1,h2,h3{font-family:Alata,sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;max-width:22ch}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:12px}
+h3{font-size:20px;margin:28px 0 8px}
+h4{font-size:17px;margin:0 0 6px}
+h5{font-size:14px;margin:14px 0 6px;color:var(--mut)}
+p{margin:0 0 12px;max-width:72ch}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+header{background:var(--band);color:#fff;padding:44px 0 36px}
+header p{color:#d8ecea;font-size:17px;margin-top:14px}
+.figs{display:flex;flex-wrap:wrap;margin-top:24px;border-top:1px solid #ffffff40}
+.figs div{flex:1 1 130px;padding:12px 16px 0 0}
+.figs b{display:block;font-family:Alata,sans-serif;font-size:34px;font-weight:400;line-height:1}
+.figs span{font-size:14px;color:#cfe6e3}
+nav{border-bottom:1px solid var(--rule);background:var(--bg);z-index:5}
+nav .scroll{display:flex;gap:4px;padding:6px 0}
+nav a{flex:none;padding:12px 10px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;border-radius:6px;min-height:44px;display:flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--tint)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+section{padding:48px 0;border-bottom:1px solid var(--rule)}
+section:nth-of-type(even){background:var(--tint)}
+.lead{color:var(--mut);font-size:17px}
+figure{margin:16px 0 0}figcaption{font-size:14px;color:var(--mut);margin-top:10px;max-width:80ch}
+svg.dg{width:100%;height:auto;display:block;color:var(--ink);font:13px "Instrument Sans",sans-serif;background:var(--bg);border:1px solid var(--rule);border-radius:10px}
+.dg .bx{fill:var(--bg);stroke:currentColor;stroke-width:1.2}.dg .wk{fill:var(--tint);stroke:var(--teal);stroke-width:1.5}
+.dg text{fill:currentColor}.dg .b{font-weight:700}.dg .s{font-size:12px;fill:var(--mut)}.dg .m{font-family:"Red Hat Mono",monospace;font-size:12px}
+.dg .ln{stroke:currentColor;stroke-width:1.3;fill:none}.dg .tl{stroke:var(--teal);stroke-width:2.2;fill:none}.dg .rd{stroke:var(--red);stroke-width:2.2;fill:none}
+.dg .fin{fill:currentColor}.dg .ftl{fill:var(--teal)}.dg .frd{fill:var(--red)}
+.dg .lb{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--bg)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td code{font-size:13px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px 32px}
+.box{position:relative}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;margin:0;font-size:13px;line-height:1.5;max-height:520px}
+.copy{position:absolute;top:6px;right:6px;font:600 12px "Instrument Sans",sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:32px}
+.copy:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.bad,.good{border-radius:10px;padding:16px 18px;background:var(--bg);border:1px solid var(--rule)}
+.bad{border-top:4px solid var(--red)}.good{border-top:4px solid var(--teal)}
+.bad b{color:var(--red)}.good b{color:var(--teal)}
+.rule{font-size:19px;font-weight:600;border-left:4px solid var(--teal);padding:6px 0 6px 14px;margin:20px 0 0;max-width:none}
+ol,ul{padding-left:22px;max-width:80ch}li{margin-bottom:6px}
+.pipe{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}
+.chip{font-family:"Red Hat Mono",monospace;font-size:13px;padding:6px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--rule)}
+.chip.hl{background:var(--teal);color:var(--bg);border-color:var(--teal)}
+.arr{color:var(--mut)}
+.ep{border:1px solid var(--rule);border-radius:10px;background:var(--bg);padding:18px clamp(14px,2.5vw,24px);margin:16px 0}
+.ep h4{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+.ep h4 .m{font-family:"Red Hat Mono",monospace;font-weight:600;font-size:13px;padding:3px 8px;border-radius:5px;background:var(--teal);color:var(--bg)}
+.ep h4 code{font-size:16px;font-weight:600}
+.ep h4 .tag{font-size:13px;font-weight:600;color:var(--red)}
+.ep dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:10px 0 0;font-size:15px}
+.ep dt{color:var(--mut);font-weight:600;font-size:14px}.ep dd{margin:0}
+.ep dd .chip{display:inline-block;margin:0 4px 4px 0;padding:2px 7px;font-size:12px}
+.io{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.ep table{font-size:14px}
+.ep ol{font-size:15px;margin:0}
+.errs{list-style:none;padding:0;margin:0;font-size:15px}.errs li{padding:3px 0}
+.errs b{font-family:"Red Hat Mono",monospace;display:inline-block;width:3.2em}
+.note{font-size:14px;color:var(--mut)}
+footer{padding:24px 0 40px;color:var(--mut);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}.ep dl{grid-template-columns:minmax(0,1fr)}.ep dt{margin-top:6px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header><div class="wrap">
+  <h1>Owners save, the server writes 3 files, customers read only files</h1>
+  <p>The detailed version of the simple plan agreed on 22 Dec 2026. The admin panel has 3 tabs, the server writes each shop's files to a CDN, and the store ID always comes from the login. Nothing is coded yet.</p>
+  <div class="figs">
+    <div><b>10</b><span>endpoints</span></div>
+    <div><b>6</b><span>middleware</span></div>
+    <div><b>2</b><span>database tables</span></div>
+    <div><b>3</b><span>CDN files per shop</span></div>
+  </div>
+</div></header>
+
+<nav aria-label="Sections"><div class="wrap scroll">
+  <a href="#flow">How it works</a><a href="#security">Security rule</a><a href="#publish">Publishing</a><a href="#routes">Routes</a><a href="#middleware">Middleware</a><a href="#api">Endpoints</a><a href="#db">Database</a><a href="#files">CDN files</a><a href="#site">Customer site</a><a href="#project">Folders &amp; settings</a><a href="#launch">Before launch</a>
+</div></nav>
+
+<section id="flow"><div class="wrap">
+  <h2>How it works</h2>
+  <figure>
+    <svg class="dg" viewBox="0 0 900 330" role="img" aria-label="The owner saves through the server, which updates the database and writes three files to the CDN; the customer gets the template and loads those three files from the CDN.">
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fin" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ftl" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="frd" d="M0 0L10 5L0 10z"/></marker>
+      </defs>
+      <rect class="bx" x="20" y="40" width="170" height="110" rx="10"/>
+      <text class="b" x="105" y="66" text-anchor="middle">Owner (admin panel)</text>
+      <text class="s" x="105" y="90" text-anchor="middle">Tab 1: Details</text><text class="s" x="105" y="110" text-anchor="middle">Tab 2: Stock</text><text class="s" x="105" y="130" text-anchor="middle">Tab 3: QR + link</text>
+      <rect class="wk" x="300" y="40" width="190" height="110" rx="10"/>
+      <text class="b" x="395" y="66" text-anchor="middle">Server</text>
+      <text class="s" x="395" y="90" text-anchor="middle">checks the login (JWT)</text><text class="s" x="395" y="110" text-anchor="middle">saves to the database</text><text class="s" x="395" y="130" text-anchor="middle">writes the files</text>
+      <rect class="bx" x="300" y="220" width="190" height="70" rx="10"/>
+      <text class="b" x="395" y="250" text-anchor="middle">Database</text><text class="s" x="395" y="270" text-anchor="middle">stores, medicines</text>
+      <rect class="bx" x="620" y="40" width="260" height="110" rx="10"/>
+      <text class="b" x="636" y="66">CDN / bucket</text>
+      <text class="m" x="636" y="90">nishant026-details.json</text><text class="m" x="636" y="110">nishant026-stock.json</text><text class="m" x="636" y="130">nishant026-qr.png</text>
+      <rect class="bx" x="620" y="220" width="260" height="70" rx="10"/>
+      <text class="b" x="750" y="248" text-anchor="middle">Customer's phone</text><text class="m" x="750" y="270" text-anchor="middle">nishantavasti.in/nishant026</text>
+      <line class="ln" x1="190" y1="95" x2="298" y2="95" marker-end="url(#a)"/><text class="s lb" x="244" y="87" text-anchor="middle">POST</text>
+      <line class="ln" x1="395" y1="150" x2="395" y2="218" marker-end="url(#a)"/><text class="s" x="403" y="190">save</text>
+      <line class="rd" x1="490" y1="95" x2="618" y2="95" marker-end="url(#r)"/><text class="s lb" x="554" y="87" text-anchor="middle">write files</text>
+      <line class="tl" x1="750" y1="220" x2="750" y2="152" marker-end="url(#t)"/><text class="s" x="758" y="190">loads 3 files</text>
+    </svg>
+    <figcaption>Red: after the owner saves, the server writes the files. Teal: customers only ever read from the CDN, never from the database.</figcaption>
+  </figure>
+  <ol style="margin-top:20px">
+    <li>You create the store once: a store ID, a password and its QR image.</li>
+    <li>The owner logs in at <code>nishantavasti.in/admin</code> and gets a JWT in a cookie that lasts 3 weeks.</li>
+    <li>The owner fills Tab 1 (Details) or Tab 2 (Stock) and presses the button.</li>
+    <li>The server saves to the database and marks the file as "needs publish". It builds the JSON from the database with one query, uploads it to the CDN, clears the mark, then replies.</li>
+    <li>A customer scans the QR and opens <code>nishantavasti.in/nishant026</code>. The server returns the same template for every shop, and the template loads the 3 files from the CDN.</li>
+  </ol>
+</div></section>
+
+<section id="security"><div class="wrap">
+  <h2>Security rule: the store ID comes from the login</h2>
+  <p class="lead">Logging in proves who you are. The server must then use that, not what the request says.</p>
+  <div class="two" style="margin-top:16px">
+    <div class="bad"><b>Unsafe: store ID taken from the body</b>
+      <p style="margin-top:8px">Nishant026 is logged in, but changes the body and sends:</p>
+      <div class="box"><pre>POST /api/details
+{ "storeId": "ramesh045", "phone": "00000…" }
+
+const storeId = req.body.storeId;   // trusts the client
+db.update(storeId, req.body);       // Ramesh's shop overwritten</pre></div>
+    </div>
+    <div class="good"><b>Safe: store ID taken from the JWT</b>
+      <p style="margin-top:8px">At login the server signs the store ID into the token. Changing it breaks the signature.</p>
+      <div class="box"><pre>// login
+jwt.sign({ storeId: "nishant026" }, JWT_SECRET, { expiresIn: "21d" })
+
+// every save
+const storeId = req.user.storeId;   // from the verified JWT
+db.update(storeId, req.body);       // body has no storeId</pre></div>
+    </div>
+  </div>
+  <p class="rule">Every admin endpoint reads the store ID from the JWT only. Every database query adds <code>WHERE store_id = req.user.storeId</code>, including updates and deletes by medicine id.</p>
+</div></section>
+
+<section id="publish"><div class="wrap">
+  <h2>Publishing: database first, then the file</h2>
+  <p class="lead">The database is the original. The CDN files are a public copy, always built from the database, never from what the client sent.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th></th><th>Database</th><th>CDN files</th></tr></thead><tbody>
+    <tr><td>Role</td><td>The original</td><td>Public copy</td></tr>
+    <tr><td>Read by</td><td>Only the server</td><td>Every customer</td></tr>
+    <tr><td>Contains</td><td>Everything, including password hash and quantity</td><td>Only public fields</td></tr>
+    <tr><td>If lost</td><td>Real data loss</td><td>Rebuilt from the database</td></tr>
+  </tbody></table></div>
+
+  <h3>The "needs publish" mark</h3>
+  <p>Two columns in the <code>stores</code> row, one per file. They sit in the row the endpoints already read and write, so checking them costs no extra query.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Column</th><th>0</th><th>1</th></tr></thead><tbody>
+    <tr><td><code>details_needs_publish</code></td><td><code>nishant026-details.json</code> is up to date</td><td>Saved in the database, file not updated yet</td></tr>
+    <tr><td><code>stock_needs_publish</code></td><td><code>nishant026-stock.json</code> is up to date</td><td>Saved in the database, file not updated yet</td></tr>
+  </tbody></table></div>
+
+  <h3>What happens on Submit or Update all</h3>
+  <div class="box"><pre>Owner presses the button
+  │
+  ▼
+1. One transaction: save the data  +  set the mark to 1
+  │
+  ▼
+2. One SQLite query builds the JSON from the database
+  │
+  ▼
+3. Upload to the CDN, up to 3 tries, 1 second apart
+  ├─ works  → set the mark to 0 → reply "submitted"   (published: true)
+  └─ fails  → mark stays 1      → reply "Saved. Website not updated yet."   (published: false)
+              The admin panel shows: "Your website isn't updated yet. Tap to retry."
+              Retry calls POST /api/publish. The next Submit or Update all also fixes it.</pre></div>
+  <p style="margin-top:12px">There is <b>no background job</b>. The server only works when an owner presses a button. Customers never fall back to the database: if a file is missing, the page shows "Store not found, try again shortly".</p>
+
+  <h3>The two queries that build the files</h3>
+  <p>SQLite builds each file in one query. Only public columns are selected, so <code>password_hash</code> and <code>qty</code> can never leak into a file by mistake. (In PostgreSQL the same thing uses <code>json_build_object</code> and <code>json_agg</code>.)</p>
+  <div class="two">
+    <div><h5>details.json</h5><div class="box"><pre>SELECT json_object(
+  'name',          json_object('en', name_en, 'hi', name_hi),
+  'licenceNo',     licence_no,
+  'licenceHolder', json_object('en', licence_holder_en,
+                               'hi', licence_holder_hi),
+  'address',       json_object('en', address_en, 'hi', address_hi),
+  'pharmacist',    json_object(
+                     'name',  json_object('en', pharmacist_name_en,
+                                          'hi', pharmacist_name_hi),
+                     'regNo', pharmacist_reg_no),
+  'phone',     phone,
+  'whatsapp',  whatsapp,
+  'email',     email,
+  'mapLink',   map_link,
+  'hours',     json(hours),
+  'url',       'https://nishantavasti.in/' || store_id,
+  'type',      'retail',
+  'updatedAt', details_updated_at
+) AS file, details_updated_at AS savedAt
+FROM stores
+WHERE store_id = ?;</pre></div></div>
+    <div><h5>stock.json</h5><div class="box"><pre>SELECT json_object(
+  'updatedAt', s.stock_updated_at,
+  'medicines', (
+    SELECT json_group_array(
+      json_object('brand',   m.name,
+                  'generic', m.generic,
+                  'status',  m.status,
+                  'mfr',     m.maker))
+    FROM (SELECT * FROM medicines
+          WHERE store_id = s.store_id
+          ORDER BY name) m
+  )
+) AS file, s.stock_updated_at AS savedAt
+FROM stores s
+WHERE s.store_id = ?;</pre></div></div>
+  </div>
+
+  <h3>The publish function</h3>
+  <p>One function used by Submit, Update all and Retry. <code>kind</code> is always set by server code (<code>'details'</code> or <code>'stock'</code>), never by the client.</p>
+  <div class="box"><pre>async function publish(storeId, kind) {
+  const { file, savedAt } = await db.get(QUERY[kind], storeId);
+  for (let attempt = 1; attempt &lt;= 3; attempt++) {
+    try {
+      await cdn.upload(`${storeId}-${kind}.json`, file,
+                       'application/json', 'public, max-age=60');
+      // clear the mark only if nothing newer was saved during the upload
+      await db.run(`UPDATE stores SET ${kind}_needs_publish = 0
+                    WHERE store_id = ? AND ${kind}_updated_at = ?`, storeId, savedAt);
+      return true;
+    } catch (err) {
+      if (attempt &lt; 3) await sleep(1000);
+    }
+  }
+  return false;   // mark stays 1; the admin panel shows the Retry banner
+}</pre></div>
+  <p class="note" style="margin-top:10px">The <code>AND …_updated_at = ?</code> check covers one edge case: if the owner saves again while the first upload is still running, the newer save keeps its mark at 1 and gets published too.</p>
+</div></section>
+
+<section id="routes"><div class="wrap">
+  <h2>Every URL the server answers</h2>
+  <p class="lead">Checked top to bottom; the first match wins. <code>/:storeId</code> is last, so it never swallows <code>/api</code> or <code>/admin</code>.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Path</th><th>Who</th><th>What it returns</th></tr></thead><tbody id="routeRows"></tbody></table></div>
+  <p class="note" style="margin-top:12px">A store ID is 3 to 30 characters: lower-case letters and digits, starting with a letter, for example <code>nishant026</code>. <code>api</code> and <code>admin</code> can never be store IDs.</p>
+</div></section>
+
+<section id="middleware"><div class="wrap">
+  <h2>6 middleware, in this order</h2>
+  <div class="pipe"><span class="chip">1 securityHeaders</span><span class="arr">→</span><span class="chip">2 jsonBody</span><span class="arr">→</span><span class="chip">3 loginLimiter</span><span class="arr">or</span><span class="chip hl">4 checkLogin</span><span class="arr">or</span><span class="chip hl">checkAdminKey</span><span class="arr">→</span><span class="chip">5 validateBody</span><span class="arr">→</span><span class="chip">handler</span><span class="arr">→</span><span class="chip">6 errorHandler</span></div>
+  <p>1 and 2 run on every request. 3 or 4 runs depending on the route. 5 runs where there is a body. 6 catches any error from any step.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Middleware</th><th>Runs on</th><th>What it does</th><th>If it fails</th></tr></thead><tbody id="mwRows"></tbody></table></div>
+</div></section>
+
+<section id="api"><div class="wrap">
+  <h2>All 10 endpoints</h2>
+  <p class="lead">Bodies are JSON. Every error reply looks like <code>{ "error": "message" }</code>. "Steps" is what the server does, in order.</p>
+  <div id="apiList"></div>
+</div></section>
+
+<section id="db"><div class="wrap">
+  <h2>2 tables</h2>
+  <p class="lead">Any SQL database works (PostgreSQL, MySQL, SQLite). With JWT there is no sessions table: the login lives inside the signed token.</p>
+  <div class="two">
+    <div><h3><code>stores</code></h3><div class="scroll"><table class="stack"><thead><tr><th>Column</th><th>Type</th><th>Rule</th></tr></thead><tbody id="storesRows"></tbody></table></div></div>
+    <div><h3><code>medicines</code></h3><div class="scroll"><table class="stack"><thead><tr><th>Column</th><th>Type</th><th>Rule</th></tr></thead><tbody id="medRows"></tbody></table></div></div>
+  </div>
+  <h3>Schema</h3>
+  <div class="box"><pre>CREATE TABLE stores (
+  store_id              TEXT PRIMARY KEY,
+  password_hash         TEXT NOT NULL,
+  name_en               TEXT,  name_hi            TEXT,
+  licence_no            TEXT,
+  licence_holder_en     TEXT,  licence_holder_hi  TEXT,
+  address_en            TEXT,  address_hi         TEXT,
+  pharmacist_name_en    TEXT,  pharmacist_name_hi TEXT,
+  pharmacist_reg_no     TEXT,
+  phone                 TEXT,
+  whatsapp              TEXT,
+  email                 TEXT,
+  map_link              TEXT,
+  hours                 TEXT,          -- JSON, 7 entries, Sunday first
+  details_updated_at    TEXT,
+  stock_updated_at      TEXT,
+  details_needs_publish INTEGER NOT NULL DEFAULT 0,   -- 1 = file not updated yet
+  stock_needs_publish   INTEGER NOT NULL DEFAULT 0,
+  created_at            TEXT NOT NULL
+);
+
+CREATE TABLE medicines (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  store_id    TEXT NOT NULL REFERENCES stores(store_id) ON DELETE CASCADE,
+  name        TEXT NOT NULL,
+  generic     TEXT,
+  maker       TEXT,
+  status      TEXT NOT NULL CHECK (status IN ('in', 'low', 'out')),
+  qty         INTEGER NOT NULL DEFAULT 0,
+  updated_at  TEXT NOT NULL,
+  UNIQUE (store_id, name)
+);
+CREATE INDEX medicines_by_store ON medicines(store_id);</pre></div>
+</div></section>
+
+<section id="files"><div class="wrap">
+  <h2>3 files per shop on the CDN</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>File</th><th>Written by</th><th>Cache header</th></tr></thead><tbody>
+    <tr><td><code>nishant026-details.json</code></td><td><code>POST /api/details</code> or <code>POST /api/publish</code>, built by one query</td><td><code>Cache-Control: public, max-age=60</code></td></tr>
+    <tr><td><code>nishant026-stock.json</code></td><td><code>POST /api/stock/changes</code> or <code>POST /api/publish</code>, built by one query</td><td><code>Cache-Control: public, max-age=60</code></td></tr>
+    <tr><td><code>nishant026-qr.png</code></td><td><code>POST /api/stores</code>, once</td><td><code>Cache-Control: public, max-age=31536000</code></td></tr>
+  </tbody></table></div>
+  <p class="note" style="margin-top:10px">60 seconds means a customer sees an update within a minute. The QR never changes, so it can be cached for a year.</p>
+  <div class="two" style="margin-top:12px">
+    <div><h3><code>nishant026-details.json</code></h3><p>Field names match the current site's <code>store.js</code>, so the site needs no new logic.</p><div class="box"><pre id="detailsFile"></pre></div></div>
+    <div><h3><code>nishant026-stock.json</code></h3><p>Same shape as the current <code>stock.js</code>. No quantity: anything in this file is public.</p><div class="box"><pre id="stockFile"></pre></div></div>
+  </div>
+</div></section>
+
+<section id="site"><div class="wrap">
+  <h2>What happens when a customer scans</h2>
+  <ol>
+    <li>The phone opens <code>https://nishantavasti.in/nishant026</code>.</li>
+    <li>The server checks that <code>nishant026</code> has the right shape (3–30 lower-case letters and digits) and sends <code>template.html</code>, the same file for every shop. It does not touch the database.</li>
+    <li>The template's script reads <code>nishant026</code> from the address and loads all 3 files from the CDN at the same time:
+      <div class="box" style="margin-top:8px"><pre>const id = location.pathname.split('/')[1];
+const [details, stock] = await Promise.all([
+  fetch(`${CDN}/${id}-details.json`).then(r => r.ok ? r.json() : null),
+  fetch(`${CDN}/${id}-stock.json`).then(r => r.ok ? r.json() : null),
+]);
+// QR: &lt;img src="${CDN}/${id}-qr.png"&gt;</pre></div></li>
+    <li>If the details file is missing, the page shows "Store not found". Otherwise it shows the Licence, Stock and Contact tabs exactly as the site does today.</li>
+  </ol>
+</div></section>
+
+<section id="project"><div class="wrap">
+  <h2>Folders and settings</h2>
+  <p class="lead">Examples are written in Node.js with Express. The design is the same in any server language.</p>
+  <div class="two">
+    <div><h3>Folder layout</h3><div class="box"><pre>backend/
+├─ index.js                 starts the server, adds middleware, mounts routes
+├─ middleware/
+│  ├─ securityHeaders.js
+│  ├─ loginLimiter.js
+│  ├─ checkLogin.js
+│  ├─ checkAdminKey.js
+│  ├─ validateBody.js
+│  └─ errorHandler.js
+├─ routes/
+│  ├─ auth.js               POST /api/login, /api/logout
+│  ├─ details.js            GET, POST /api/details
+│  ├─ stock.js              GET /api/stock, POST /api/stock/changes
+│  ├─ qr.js                 GET /api/qr
+│  ├─ publish.js            POST /api/publish (the Retry button)
+│  ├─ stores.js             POST /api/stores (you only)
+│  └─ site.js               /admin and /:storeId
+├─ services/
+│  ├─ cdn.js                upload(fileName, data, contentType, cache)
+│  ├─ publish.js            publish(storeId, kind): query, upload, 3 tries, clear mark
+│  └─ qr.js                 makeQrPng(link)
+├─ schemas/                 the body rules for each endpoint
+├─ public/
+│  ├─ template.html         the customer site
+│  └─ admin/                the admin panel
+└─ .env                     the settings below (never uploaded to GitHub)
+
+database/
+└─ schema.sql               the two tables</pre></div></div>
+    <div><h3>Settings (<code>.env</code>)</h3><div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Example</th><th>Used for</th></tr></thead><tbody id="envRows"></tbody></table></div>
+      <h3>Libraries</h3><div class="scroll"><table class="stack"><thead><tr><th>Library</th><th>Used for</th></tr></thead><tbody id="libRows"></tbody></table></div></div>
+  </div>
+</div></section>
+
+<section id="launch"><div class="wrap">
+  <h2>Before launch</h2>
+  <ol>
+    <li><b>Put the template on the CDN too</b>, so shop sites stay up even if your server is down.</li>
+    <li><b>Show "Store not found"</b> when the files for a store ID don't exist (already in the template steps above).</li>
+    <li><b>A stolen JWT works until it expires</b> (up to 3 weeks), even after logout. If that ever matters, change the password and the JWT secret, or switch to a sessions table.</li>
+  </ol>
+  <p class="note" style="margin-top:12px">Later: Google can't read details that arrive by JavaScript, which hurts search ranking but not the FSDA rule.</p>
+</div></section>
+
+<footer><div class="wrap">Plan only. Sample shop data comes from the demo site.</div></footer>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const code = s => s.replace(/`([^`]+)`/g, '<code>$1</code>');
+const J = (v, d = '') => {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v);
+  const s = JSON.stringify(v);
+  if (s.length <= 64) return s;
+  const n = d + '  ';
+  if (Array.isArray(v)) {
+    if (v.every(x => x === null || typeof x !== 'object' || (Array.isArray(x) && x.every(y => typeof y !== 'object')))) return '[' + v.map(x => JSON.stringify(x)).join(', ') + ']';
+    return '[\n' + v.map(x => n + J(x, n)).join(',\n') + '\n' + d + ']';
+  }
+  return '{\n' + Object.keys(v).map(k => n + JSON.stringify(k) + ': ' + J(v[k], n)).join(',\n') + '\n' + d + '}';
+};
+const rows = (id, data) => { document.getElementById(id).innerHTML = data.map(r => '<tr>' + r.map(c => '<td>' + code(esc(c)) + '</td>').join('') + '</tr>').join(''); };
+const pre = t => '<div class="box"><pre>' + esc(t) + '</pre></div>';
+const tbl = (head, data) => '<div class="scroll"><table class="stack"><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + data.map(r => '<tr>' + r.map(c => '<td>' + code(esc(c)) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+
+const HOURS = [['09:00','21:00'],['08:00','22:30'],['08:00','22:30'],['08:00','22:30'],['08:00','22:30'],['08:00','22:30'],['08:00','22:30']];
+const DETAILS = {
+  name: { en: 'Sanjeevani Jan Seva Medical Store', hi: 'संजीवनी जन सेवा मेडिकल स्टोर' },
+  licenceNo: 'UP-LKO-20/21-48291',
+  licenceHolder: { en: 'Rajesh Kumar Verma', hi: 'राजेश कुमार वर्मा' },
+  address: { en: 'Shop 4, Ground Floor, Opp. Dr. RMLIMS Gate 2, Vibhuti Khand, Gomti Nagar, Lucknow, Uttar Pradesh 226010', hi: 'दुकान 4, भूतल, डॉ. आरएमएलआईएमएस गेट 2 के सामने, विभूति खंड, गोमती नगर, लखनऊ, उत्तर प्रदेश 226010' },
+  pharmacist: { name: { en: 'Amitabh Mishra, B.Pharm', hi: 'अमिताभ मिश्रा, बी.फार्म' }, regNo: 'UPPC-REG-094812' },
+  phone: '+915224018820',
+  whatsapp: '919839045120',
+  email: 'care@example.in',
+  mapLink: 'https://maps.google.com/?q=Sanjeevani+Jan+Seva+Medical+Store+Lucknow',
+  hours: HOURS
+};
+const MEDS = [
+  { id: 14, name: 'Dolo 650 Tablet', generic: 'Paracetamol IP 650 mg', maker: 'Micro Labs Ltd', status: 'in', qty: 2 },
+  { id: 15, name: 'Augmentin 625 Duo', generic: 'Amoxycillin 500mg + Clavulanic Acid 125mg', maker: 'GSK India', status: 'low', qty: 1 },
+  { id: 22, name: 'Azithral 500 Tablet', generic: 'Azithromycin IP 500 mg', maker: 'Alembic Pharma', status: 'out', qty: 0 }
+];
+const COOKIE = 'Set-Cookie: token=<JWT>; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=1814400';
+
+rows('routeRows', [
+  ['`GET /admin`', 'Shop owner', 'The admin panel (login screen, then the 3 tabs). Same file for every shop.'],
+  ['`POST /api/login`, `POST /api/logout`', 'Shop owner', 'Login and logout'],
+  ['`GET /api/details`, `POST /api/details`', 'Shop owner (logged in)', 'Tab 1'],
+  ['`GET /api/stock`, `POST /api/stock/changes`', 'Shop owner (logged in)', 'Tab 2'],
+  ['`GET /api/qr`', 'Shop owner (logged in)', 'Tab 3'],
+  ['`POST /api/publish`', 'Shop owner (logged in)', 'The Retry button, only shown when a file is not updated yet'],
+  ['`POST /api/stores`', 'You only (admin key)', 'Create a new store'],
+  ['`GET /:storeId`', 'Customers', '`template.html`, the same for every shop'],
+  ['Anything else', 'Anyone', '`404`']
+]);
+
+rows('mwRows', [
+  ['1 `securityHeaders`', 'Every request', 'Adds safety headers with the `helmet` library: HTTPS only, no sniffing of file types, the admin panel cannot be shown inside another site.', '—'],
+  ['2 `jsonBody`', 'Every request', '`express.json({ limit: "100kb" })`: reads the JSON body into `req.body`, refuses bodies over 100 KB.', '`413` "Too much data"; `400` "Body is not valid JSON"'],
+  ['3 `loginLimiter`', '`POST /api/login`', 'Counts wrong passwords per IP and store ID. 5 wrong in 15 minutes: blocked for the rest of the 15 minutes. A correct login resets the count.', '`429` "Too many tries. Wait 15 minutes."'],
+  ['4 `checkLogin`', 'All `/api/*` except login and stores', 'Reads the `token` cookie, verifies the JWT with `JWT_SECRET`, checks it has not expired, then sets `req.user = { storeId }`. This is the only place a store ID comes from.', '`401` "Please log in again"'],
+  ['4b `checkAdminKey`', '`POST /api/stores`', 'The `x-admin-key` header must equal `ADMIN_KEY` from `.env`. Only you know it.', '`401` "Not allowed"'],
+  ['5 `validateBody`', 'Login, details, stock changes, stores', 'Checks the body against that endpoint\'s rules (listed on each endpoint below): required fields, types, lengths, allowed values. Unknown fields are refused, so `storeId` can never sneak in.', '`400` with the first problem, for example "phone: use 91 and 10 digits"'],
+  ['6 `errorHandler`', 'Every request, last', 'Catches any error. Known errors send their status and message. Unknown errors are logged on the server and the client gets only "Something went wrong".', '`500` "Something went wrong"']
+]);
+
+const API = [
+ { m: 'POST', p: '/api/stores', tag: 'You only', what: 'Creates a new store. You run this once per shop during onboarding, then give the store ID and password to the owner.',
+   mw: ['checkAdminKey', 'validateBody'], headers: 'x-admin-key: <ADMIN_KEY>',
+   body: { storeId: 'nishant026', password: 'Sanj@2026' },
+   rules: [['`storeId`', 'text, required', '3–30 lower-case letters and digits, starts with a letter, not `api` or `admin`'], ['`password`', 'text, required', '8–64 characters']],
+   steps: ['Check that `storeId` is not already used.', 'Hash the password with bcrypt (cost 10).', 'Insert a row into `stores` with `store_id`, `password_hash`, `created_at`.', 'Make the QR image of `https://nishantavasti.in/nishant026` (PNG, 1024 × 1024).', 'Upload it to the CDN as `nishant026-qr.png`.', 'Reply.'],
+   status: 201, ok: { storeId: 'nishant026', link: 'https://nishantavasti.in/nishant026', qr: 'https://cdn.nishantavasti.in/nishant026-qr.png' },
+   errors: [['400', 'Store ID: use 3–30 lower-case letters and digits'], ['401', 'Not allowed'], ['409', 'This store ID is already taken'], ['502', 'Store created, but the QR upload failed. Try GET /api/qr later.']] },
+ { m: 'POST', p: '/api/login', what: 'The owner logs in. Starts a 3-week login.',
+   mw: ['loginLimiter', 'validateBody'],
+   body: { storeId: 'nishant026', password: 'Sanj@2026' },
+   rules: [['`storeId`', 'text, required', 'same shape as above'], ['`password`', 'text, required', '1–64 characters']],
+   steps: ['Find the store by `storeId`.', 'Compare the password with `password_hash` using bcrypt. If the store does not exist, still run a bcrypt compare, so the reply takes the same time either way.', 'Wrong: add 1 to the failed count, reply `401`.', 'Right: sign a JWT `{ storeId }` with `JWT_SECRET`, expiry 21 days.', 'Put it in the `token` cookie and reply.'],
+   status: 200, resHeaders: COOKIE, ok: { ok: true, storeId: 'nishant026' },
+   errors: [['400', 'Store ID and password are required'], ['401', 'Wrong store ID or password (the same message for both, so nobody can find out which store IDs exist)'], ['429', 'Too many tries. Wait 15 minutes.']] },
+ { m: 'POST', p: '/api/logout', what: 'Logs out on this phone.',
+   mw: ['checkLogin'],
+   steps: ['Clear the `token` cookie.', 'Reply.'],
+   status: 200, resHeaders: 'Set-Cookie: token=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0', ok: { ok: true },
+   errors: [['401', 'Please log in again']] },
+ { m: 'GET', p: '/api/details', what: 'Tab 1 opens: fills the form with what is saved.',
+   mw: ['checkLogin'],
+   steps: ['`SELECT` the detail columns `FROM stores WHERE store_id = req.user.storeId`.', 'Reply. Fields never filled are `null`.'],
+   status: 200, ok: { details: DETAILS, updatedAt: '2026-12-22T10:05:00Z', needsPublish: false },
+   errors: [['401', 'Please log in again']] },
+ { m: 'POST', p: '/api/details', what: 'Tab 1 Submit: saves all details and updates the public details file.',
+   mw: ['checkLogin', 'validateBody'],
+   body: DETAILS,
+   rules: [
+     ['`name.en`, `name.hi`', 'text, required', '2–120 characters'],
+     ['`licenceNo`', 'text, required', '3–40 characters, as printed on the drug licence'],
+     ['`licenceHolder.en`, `.hi`', 'text, required', '2–120 characters'],
+     ['`address.en`, `.hi`', 'text, required', '10–300 characters'],
+     ['`pharmacist.name.en`, `.hi`', 'text, required', '2–120 characters'],
+     ['`pharmacist.regNo`', 'text, required', '3–40 characters'],
+     ['`phone`', 'text, required', '+91 and 10 digits'],
+     ['`whatsapp`', 'text or null', '91 and 10 digits, no +'],
+     ['`email`', 'text or null', 'a valid email'],
+     ['`mapLink`', 'text or null', 'starts with https://'],
+     ['`hours`', 'list of 7, required', 'Sunday first; each `null` (closed) or ["HH:MM","HH:MM"] with closing after opening']
+   ],
+   steps: ['`UPDATE stores SET` all fields, `details_updated_at = now`, `details_needs_publish = 1 WHERE store_id = req.user.storeId` (one statement).', '`publish(storeId, \'details\')`: one query builds the JSON, upload `nishant026-details.json` (up to 3 tries), clear the mark.', 'Upload worked: reply "submitted", `published: true`.', 'Upload failed 3 times: reply "Saved. Website not updated yet.", `published: false`. The data is safe; the panel shows the Retry banner.'],
+   status: 200, ok: { message: 'submitted', published: true, updatedAt: '2026-12-22T10:05:00Z' },
+   errors: [['400', 'The first problem, for example "hours: closing time must be after opening time"'], ['401', 'Please log in again']] },
+ { m: 'GET', p: '/api/stock', what: 'Tab 2 opens: the full medicine list with ids, so later changes can name them.',
+   mw: ['checkLogin'],
+   steps: ['`SELECT id, name, generic, maker, status, qty FROM medicines WHERE store_id = req.user.storeId ORDER BY name`.', 'Reply.'],
+   status: 200, ok: { medicines: MEDS, updatedAt: '2026-12-20T09:45:00Z', needsPublish: false },
+   errors: [['401', 'Please log in again']] },
+ { m: 'POST', p: '/api/stock/changes', what: 'Tab 2 Update all: sends only what changed since the list was loaded, in one request.',
+   mw: ['checkLogin', 'validateBody'],
+   body: { added: [{ name: 'Telma 40 Tablet', generic: 'Telmisartan IP 40 mg', maker: 'Glenmark Pharma', status: 'in', qty: 2 }], updated: [{ id: 14, status: 'low', qty: 3 }], removed: [22] },
+   rules: [
+     ['`added`', 'list, may be empty', 'up to 500 items; each needs `name` (2–120), `status`; optional `generic` (≤ 300), `maker` (≤ 120), `qty` (0–100000)'],
+     ['`updated`', 'list, may be empty', 'up to 500 items; each needs `id`, plus any of `name`, `generic`, `maker`, `status`, `qty`'],
+     ['`removed`', 'list of ids, may be empty', 'up to 500'],
+     ['`status`', 'text', 'one of `in`, `low`, `out`'],
+     ['all three', '', 'at least one change in total; the same id cannot be both updated and removed']
+   ],
+   steps: ['Start a database transaction.', '`INSERT` each added medicine with `store_id = req.user.storeId`.', '`UPDATE medicines SET … WHERE id = ? AND store_id = req.user.storeId` for each updated one.', '`DELETE FROM medicines WHERE id IN (…) AND store_id = req.user.storeId`.', 'If any update or delete matched 0 rows, the id is not this store\'s: undo everything and reply `404`.', 'In the same transaction, set `stores.stock_updated_at = now`, `stock_needs_publish = 1`. Commit.', '`publish(storeId, \'stock\')`: one query builds the JSON, upload `nishant026-stock.json` (up to 3 tries), clear the mark.', 'Reply with the fresh list, so the app has the new ids. `published` is `true`, or `false` with "Saved. Website not updated yet." if all 3 tries failed.'],
+   status: 200, ok: { message: 'updated', published: true, updatedAt: '2026-12-22T15:30:00Z', medicines: [MEDS[0], MEDS[1], { id: 31, name: 'Telma 40 Tablet', generic: 'Telmisartan IP 40 mg', maker: 'Glenmark Pharma', status: 'in', qty: 2 }].map((x, i) => i === 0 ? Object.assign({}, x, { status: 'low', qty: 3 }) : x) },
+   errors: [['400', 'The first problem, for example "added[0].status must be in, low or out"'], ['401', 'Please log in again'], ['404', 'Medicine 22 is not in your store. Nothing was changed.'], ['409', '"Telma 40 Tablet" is already in your list']] },
+ { m: 'POST', p: '/api/publish', what: 'The Retry button on the "Your website isn\'t updated yet" banner. Republishes whichever file still has its mark at 1.',
+   mw: ['checkLogin'],
+   steps: ['Read `details_needs_publish` and `stock_needs_publish` from the store\'s row.', 'For each one that is 1, run `publish(storeId, kind)`.', 'Reply with what is now up to date. If both marks were already 0, reply "Nothing to publish".'],
+   status: 200, ok: { message: 'published', details: true, stock: true },
+   errors: [['401', 'Please log in again'], ['503', 'The CDN is still not answering. Try again in a few minutes. (Your data is saved.)']] },
+ { m: 'GET', p: '/api/qr', what: 'Tab 3: the QR image and the site link, for Download/Print and Copy.',
+   mw: ['checkLogin'],
+   steps: ['Build both addresses from `req.user.storeId`. Nothing is generated here: the QR was made when the store was created.', 'If the QR file is missing on the CDN (upload failed earlier), make and upload it now.', 'Reply.'],
+   status: 200, ok: { qr: 'https://cdn.nishantavasti.in/nishant026-qr.png', link: 'https://nishantavasti.in/nishant026' },
+   errors: [['401', 'Please log in again']] },
+ { m: 'GET', p: '/:storeId', what: 'A customer opens a shop\'s site.',
+   mw: [],
+   steps: ['Check the shape of `storeId` (3–30 lower-case letters and digits). Wrong shape: `404`.', 'Send `template.html` with `Cache-Control: public, max-age=300`. No database read.', 'The template loads the 3 CDN files itself (see Customer site).'],
+   status: 200, okText: 'template.html (HTML page)',
+   errors: [['404', 'Plain "Page not found" page']] }
+];
+
+document.getElementById('apiList').innerHTML = API.map(x => {
+  const req = (x.headers ? '<h5>Request headers</h5>' + pre(x.headers) : '') +
+    '<h5>Request body</h5>' + (x.body ? pre(J(x.body)) : '<p class="note">None.</p>') +
+    (x.rules ? '<h5>Body rules</h5>' + tbl(['Field', 'Type', 'Rule'], x.rules) : '');
+  const res = '<h5>Response ' + x.status + '</h5>' + (x.resHeaders ? pre(x.resHeaders) + '<div style="height:8px"></div>' : '') + (x.ok ? pre(J(x.ok)) : '<p>' + esc(x.okText) + '</p>') +
+    '<h5>Errors</h5><ul class="errs">' + x.errors.map(e => '<li><b>' + e[0] + '</b> ' + code(esc(e[1])) + '</li>').join('') + '</ul>';
+  return '<article class="ep"><h4><span class="m">' + x.m + '</span><code>' + esc(x.p) + '</code>' + (x.tag ? '<span class="tag">' + esc(x.tag) + '</span>' : '') + '</h4>' +
+    '<p>' + code(esc(x.what)) + '</p>' +
+    '<dl><dt>Middleware</dt><dd>' + ['securityHeaders', 'jsonBody'].concat(x.mw).map(m => '<span class="chip">' + esc(m) + '</span>').join('') + '</dd></dl>' +
+    '<div class="io"><div>' + req + '</div><div>' + res + '</div></div>' +
+    '<h5>Steps</h5><ol>' + x.steps.map(s => '<li>' + code(esc(s)) + '</li>').join('') + '</ol></article>';
+}).join('');
+
+rows('storesRows', [
+  ['`store_id`', 'TEXT, primary key', 'Comes from your create-store call; never changes (the QR uses it)'],
+  ['`password_hash`', 'TEXT, required', 'bcrypt hash, never the password'],
+  ['`name_en` … `pharmacist_reg_no`', 'TEXT', 'The Tab 1 fields; empty until the first Submit'],
+  ['`phone`, `whatsapp`, `email`, `map_link`', 'TEXT', 'Tab 1'],
+  ['`hours`', 'TEXT (JSON)', '7 entries, Sunday first'],
+  ['`details_updated_at`, `stock_updated_at`', 'TEXT (date-time)', 'Last Submit, last Update all'],
+  ['`details_needs_publish`, `stock_needs_publish`', 'INTEGER, 0 or 1', '1 = saved but the CDN file is not updated yet (see Publishing)'],
+  ['`created_at`', 'TEXT (date-time), required', '']
+]);
+rows('medRows', [
+  ['`id`', 'INTEGER, auto', 'The app uses it for updates and removals'],
+  ['`store_id`', 'TEXT, required', 'Points to `stores`; deleted with the store'],
+  ['`name`', 'TEXT, required', 'Unique within one store'],
+  ['`generic`, `maker`', 'TEXT', 'Composition and manufacturer, shown on the site'],
+  ['`status`', 'TEXT, required', '`in`, `low` or `out`'],
+  ['`qty`', 'INTEGER', 'Private: kept out of the public file'],
+  ['`updated_at`', 'TEXT (date-time)', '']
+]);
+
+const pub = Object.assign({}, DETAILS, { url: 'https://nishantavasti.in/nishant026', type: 'retail', updatedAt: '2026-12-22T10:05:00Z' });
+document.getElementById('detailsFile').textContent = J(pub);
+document.getElementById('stockFile').textContent = J({ updatedAt: '2026-12-22T15:30:00Z', medicines: MEDS.map(m => ({ brand: m.name, generic: m.generic, status: m.status, mfr: m.maker })) });
+
+rows('envRows', [
+  ['`JWT_SECRET`', 'a long random string, 64+ characters', 'Signing and checking JWTs'],
+  ['`ADMIN_KEY`', 'a long random string', 'Your create-store call'],
+  ['`DATABASE_URL`', 'connection string', 'The database'],
+  ['`CDN_BUCKET`, `CDN_KEY`, `CDN_SECRET`', 'from your CDN provider', 'Uploading files'],
+  ['`CDN_URL`', '`https://cdn.nishantavasti.in`', 'Building file addresses'],
+  ['`SITE_URL`', '`https://nishantavasti.in`', 'Building shop links and QR codes']
+]);
+rows('libRows', [
+  ['`express`', 'The server and routes'],
+  ['`helmet`', 'Security headers'],
+  ['`express-rate-limit`', 'Login limiter'],
+  ['`jsonwebtoken`', 'Signing and checking JWTs'],
+  ['`bcrypt`', 'Hashing passwords'],
+  ['`zod`', 'Body rules'],
+  ['`qrcode`', 'Making the QR PNG'],
+  ['your CDN\'s SDK (for example `@aws-sdk/client-s3` for R2 or S3)', 'Uploading files']
+]);
+
+for (const p of document.querySelectorAll('.box')) {
+  const b = document.createElement('button');
+  b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(p.querySelector('pre').textContent); b.textContent = 'Copied'; }
+    catch (e) { b.textContent = 'Select and copy'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  });
+  p.prepend(b);
+}
+}
+</script>
+</body>
+</html>
