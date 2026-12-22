@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#005454">
+    <title>Medical store</title>
+    <!--site-head-->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+    <link rel="preload" as="font" type="font/woff2" href="./src/fonts/alata-latin-400-normal.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="./src/fonts/instrument-sans-latin-wght-normal.woff2" crossorigin>
+  </head>
+  <body>
+    <div id="root">
+      <!-- Shown until the shop's details arrive; same shape as the real page so nothing jumps -->
+      <div class="min-h-screen flex flex-col" aria-busy="true">
+        <div class="bg-bar h-12"></div>
+        <div class="bg-card border-b border-line">
+          <div class="max-w-6xl mx-auto p-md md:p-lg flex flex-col gap-sm">
+            <div class="h-8 w-3/4 md:w-1/2 rounded bg-track"></div>
+            <div class="h-5 w-1/2 md:w-1/4 rounded bg-track"></div>
+          </div>
+        </div>
+        <div class="max-w-6xl w-full mx-auto p-md md:p-lg flex flex-col gap-md">
+          <div class="h-14 rounded-lg bg-track"></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-md md:gap-lg">
+            <div class="card h-64"></div>
+            <div class="card h-64"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

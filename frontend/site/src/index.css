@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face { font-family: 'Alata'; src: url('./fonts/alata-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Instrument Sans'; src: url('./fonts/instrument-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Red Hat Mono'; src: url('./fonts/red-hat-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; unicode-range: U+0000-00FF, U+2013-2014; }
+/* Only fetched when a rupee sign is on screen */
+@font-face { font-family: 'Red Hat Mono'; src: url('./fonts/red-hat-mono-latin-ext-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; unicode-range: U+20B9; }
+
+@layer base {
+  :root {
+    --surface: 247 250 249; --card: 255 255 255; --inset: 241 244 243; --raised: 255 255 255;
+    --hover: 235 238 238; --track: 235 238 238; --ink: 24 28 28; --muted: 62 73 72; --line: 190 201 200;
+    --primary: 0 84 84; --on-primary: 255 255 255; --tint: 202 233 232; --on-tint: 65 92 92; --tile: 230 233 232;
+    --bar: 0 84 84; --on-bar: 255 255 255; --bar-chip: 13 110 110; --bar-line: 63 145 144;
+    --bar-active: 255 255 255; --on-bar-active: 0 84 84;
+    --success: 21 128 61; --success-c: 220 252 231; --on-success-c: 20 83 45;
+    --warning-c: 254 243 199; --on-warning-c: 120 53 15; --error-c: 255 218 214; --on-error-c: 147 0 10;
+    --inverse: 45 49 49; --on-inverse: 238 241 240;
+  }
+  .dark {
+    color-scheme: dark;
+    --surface: 16 20 20; --card: 24 28 28; --inset: 28 32 32; --raised: 39 43 43;
+    --hover: 49 54 53; --track: 28 32 32; --ink: 224 227 226; --muted: 190 201 200; --line: 62 73 72;
+    --primary: 132 212 211; --on-primary: 0 55 55; --tint: 50 78 78; --on-tint: 174 204 204; --tile: 39 43 43;
+    --bar: 49 54 53; --on-bar: 224 227 226; --bar-chip: 28 32 32; --bar-line: 62 73 72;
+    --bar-active: 132 212 211; --on-bar-active: 0 55 55;
+    --error-c: 147 0 10; --on-error-c: 255 218 214;
+    --inverse: 224 227 226; --on-inverse: 45 49 49;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  html[data-scale='sm'] { font-size: 87.5%; }
+  html[data-scale='lg'] { font-size: 118.75%; }
+  body { @apply bg-surface text-ink font-body antialiased; }
+  :focus-visible { @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-card; }
+  /* Hindi letters join along the top line, so extra or negative spacing breaks them */
+  html[lang='hi'] body * { letter-spacing: 0 !important; }
+}
+
+@layer components {
+  .card { @apply bg-card border border-line rounded-xl; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-xs;
+    transition: color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out, opacity 120ms ease-out, transform 100ms ease-out;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn-primary {
+    @apply btn bg-primary text-on-primary hover:opacity-90;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 4px 12px rgb(var(--primary) / 0.2);
+  }
+  .btn-quiet { @apply btn border border-line bg-raised text-primary hover:bg-hover; }
+  /* The round ends take space from the text, so add it back: r × (1 − π/4) = 2.6px. A leading icon sits centred in the round end. */
+  .chip { @apply inline-flex items-center gap-xs py-xs rounded-full text-label-sm shrink-0; padding-inline: 10.6px; }
+  .chip > svg:first-child { margin-inline-start: -5.6px; }
+  .inset-row { @apply p-sm md:p-md rounded-lg bg-inset flex items-center justify-between gap-sm md:gap-md; }
+  /* Grows the touch area of small controls without changing how they look */
+  .tap { position: relative; }
+  .tap::after { content: ''; position: absolute; inset: -9px 0; }
+  /* One highlight slides between the three equal tabs; --tab is the open tab's position (0-2) */
+  .tabs { position: relative; isolation: isolate; }
+  .tabs::before {
+    content: ''; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 16px) / 3);
+    @apply rounded bg-primary;
+    transform: translateX(calc(var(--tab) * (100% + 4px)));
+    transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* Gets out of the way while reading down, returns on any scroll up. Stays while reading aloud or used by keyboard. */
+  .hide-bar { transition: transform 250ms ease; }
+  .hide-bar[data-hidden]:not(:has(:focus-visible, .swap[data-on])) { transform: translateY(-100%); }
+  /* Two icons in one place; one turns into the other */
+  .swap { @apply inline-grid shrink-0; }
+  .swap > svg { grid-area: 1 / 1; transition: transform 300ms ease-out, opacity 300ms ease-out; }
+  .swap > :last-child, .swap[data-on] > :first-child { opacity: 0; transform: rotate(-45deg); }
+  .swap[data-on] > :last-child { opacity: 1; transform: none; }
+  .rise { animation: rise 220ms ease-out backwards; }
+  /* Opens and closes to the height of what is inside; can be reversed half-way */
+  .fold {
+    display: grid; grid-template: 0fr / minmax(0, 1fr); opacity: 0; visibility: hidden;
+    transition: grid-template-rows 350ms cubic-bezier(0.16, 1, 0.3, 1), opacity 250ms ease-out, visibility 350ms;
+  }
+  .fold[data-open] { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+  .fold > * { min-height: 0; overflow: hidden; }
+  .defer-row { content-visibility: auto; contain-intrinsic-size: auto 78px; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* High contrast sweeps across the screen instead of flashing */
+@keyframes sweep {
+  from { clip-path: polygon(0 0, 0 0, -30% 100%, -30% 100%); }
+  to { clip-path: polygon(0 0, 130% 0, 100% 100%, -30% 100%); }
+}
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: sweep 350ms ease-out; mix-blend-mode: normal; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0s !important; animation-duration: 0s !important; scroll-behavior: auto !important; }
+}
