@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#005454">
+    <title>Website for your medical shop – licence, pharmacist and stock | TriMed Solutions</title>
+    <meta property="og:site_name" content="TriMed Solutions">
+    <meta property="og:image" content="/static/trimed-logo.png">
+    <meta name="description" content="Make your medical shop's website from your phone. Licence, pharmacist and weekly medicine stock on one page, with a QR code for your counter.">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+    <link rel="preload" as="font" type="font/woff2" href="./src/fonts/alata-latin-400-normal.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="./src/fonts/instrument-sans-latin-wght-normal.woff2" crossorigin>
+    <link rel="stylesheet" href="./src/styles.css">
+  </head>
+  <body>
+    <header id="top" class="max-w-6xl mx-auto px-md md:px-lg h-16 flex items-center justify-between gap-md">
+      <a href="/" class="flex items-center gap-sm min-w-0" aria-label="Medical Shop Website Generation, powered by TriMed Solutions">
+        <svg viewBox="45 56 1114 1114" aria-hidden="true" class="w-9 h-9 shrink-0"><rect x="539" y="490" width="596" height="680" fill="#112C42"/><circle cx="408" cy="830" r="340" fill="#00C753"/><path d="M623 56 970 660H276Z" fill="#00B2D4"/><path d="M539 490h170v170h170v170H709v170H539V830H369V660h170Z" fill="#fff"/></svg>
+        <span class="flex flex-col min-w-0">
+          <span class="font-headline text-[0.9375rem] leading-5 md:text-headline-md text-balance">Medical Shop Website Generation</span>
+          <span class="text-[0.6875rem] leading-4 text-muted">Powered by <span class="font-semibold text-primary">TriMed Solutions</span></span>
+        </span>
+      </a>
+      <nav class="flex items-center gap-xs shrink-0">
+        <a href="/admin/login" class="btn-ghost pill whitespace-nowrap">Log in</a>
+        <a href="/admin/signup" class="hidden md:inline-flex btn-primary pill">Get started</a>
+      </nav>
+    </header>
+
+    <main class="overflow-x-clip">
+      <!-- Hero: one promise, one action -->
+      <section class="max-w-6xl mx-auto px-md md:px-lg pt-lg md:pt-xl pb-xl md:pb-16 grid md:grid-cols-[1.1fr_0.9fr] gap-xl md:gap-16 items-center">
+        <div class="flex flex-col gap-md md:gap-lg">
+          <h1 class="font-headline text-[2.25rem] leading-[2.625rem] md:text-[3.25rem] md:leading-[3.75rem] tracking-[-0.02em] text-balance">
+            Your medical shop, online today.
+          </h1>
+          <p lang="hi" class="font-headline text-headline-md text-primary">आपकी दवा दुकान, आज ही ऑनलाइन।</p>
+          <p class="text-body-lg text-muted max-w-xl text-pretty">
+            Licence, pharmacist and weekly medicine stock on one page, the way the UP FSDA order asks.
+            Plus a QR code for your counter. You set it up from your phone.
+          </p>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-md pt-xs">
+            <a href="/admin/signup" class="btn-primary pill-lg">
+              Make my shop's website
+              <i data-icon="arrow_forward" class="text-headline-md"></i>
+            </a>
+            <a href="/admin/login" class="text-label-lg text-primary hover:underline self-center sm:self-auto">Already have a shop ID? Log in</a>
+          </div>
+          <p class="flex items-center gap-xs text-label-sm text-muted">
+            <i data-icon="schedule" class="text-body-md"></i>
+            About 10 minutes. Keep your drug licence and pharmacist details handy.
+          </p>
+        </div>
+
+        <!-- What the customer sees: real screenshots of a shop website, in phones -->
+        <figure class="flex flex-col gap-lg">
+          <div class="phones" role="img" aria-label="A shop website on three phones: licence and pharmacist, medicine stock, and contact details">
+            <div class="phones-stage">
+              <div class="phone-slot" data-i="-1" style="--i: -1; --in: 120ms">
+                <div class="phone"><div class="phone-screen">
+                  <div class="phone-island"></div><div class="phone-status">9:41</div>
+                  <div class="phone-view"><img src="/static/demo/licence.webp" width="560" height="1493" alt="" decoding="async" draggable="false"></div>
+                </div></div>
+              </div>
+              <div class="phone-slot" data-i="1" style="--i: 1; --in: 240ms">
+                <div class="phone"><div class="phone-screen">
+                  <div class="phone-island"></div><div class="phone-status">9:41</div>
+                  <div class="phone-view"><img src="/static/demo/contact.webp" width="560" height="1872" alt="" decoding="async" draggable="false"></div>
+                </div></div>
+              </div>
+              <div class="phone-slot" data-i="0" style="--i: 0">
+                <div class="phone"><div class="phone-screen">
+                  <div class="phone-island"></div><div class="phone-status">9:41</div>
+                  <div class="phone-view"><img src="/static/demo/stock.webp" width="560" height="2006" alt="" fetchpriority="high" draggable="false"></div>
+                </div></div>
+              </div>
+            </div>
+          </div>
+          <figcaption class="flex flex-wrap justify-center gap-x-xs gap-y-xs text-label-sm">
+            <button type="button" class="phones-label" data-i="0" aria-pressed="true"><i data-icon="medication" class="text-body-md"></i>Medicine stock</button>
+            <button type="button" class="phones-label" data-i="-1" aria-pressed="false"><i data-icon="verified_user" class="text-body-md"></i>Licence and pharmacist</button>
+            <button type="button" class="phones-label" data-i="1" aria-pressed="false"><i data-icon="location_on" class="text-body-md"></i>Call and directions</button>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- The hard part for a busy counter is the medicine list, so that gets its own section -->
+      <section class="bg-card border-y border-line">
+        <div class="max-w-6xl mx-auto px-md md:px-lg py-xl md:py-16 flex flex-col gap-lg md:gap-xl">
+          <div class="max-w-2xl flex flex-col gap-sm">
+            <h2 class="font-headline text-display-sm md:text-[2.25rem] md:leading-[2.75rem]">Updating stock takes a minute, not an evening</h2>
+            <p class="text-body-lg text-muted">Built for shops with hundreds of medicines and a queue at the counter.</p>
+          </div>
+          <div class="grid md:grid-cols-3 gap-md md:gap-lg">
+            <article class="rounded-xl bg-inset p-md md:p-lg flex flex-col gap-sm">
+              <span class="w-10 h-10 rounded-lg bg-tint text-primary flex items-center justify-center"><i data-icon="keyboard_return" class="text-headline-md"></i></span>
+              <h3 class="text-title-md">Type a name, press Enter</h3>
+              <p class="text-body-md text-muted">Common medicines fill in their composition and company by themselves. Type the next one straight away.</p>
+            </article>
+            <article class="rounded-xl bg-inset p-md md:p-lg flex flex-col gap-sm">
+              <span class="w-10 h-10 rounded-lg bg-tint text-primary flex items-center justify-center"><i data-icon="content_paste" class="text-headline-md"></i></span>
+              <h3 class="text-title-md">Paste your whole list</h3>
+              <p class="text-body-md text-muted">Copy from Excel, your billing software or WhatsApp. One medicine per line, hundreds at once.</p>
+            </article>
+            <article class="rounded-xl bg-inset p-md md:p-lg flex flex-col gap-sm">
+              <span class="w-10 h-10 rounded-lg bg-tint text-primary flex items-center justify-center"><i data-icon="done_all" class="text-headline-md"></i></span>
+              <h3 class="text-title-md">One tap: In, Low or Out</h3>
+              <p class="text-body-md text-muted">Change many at once. Nothing goes live until you press Save, and your changes are kept even if the phone closes.</p>
+              <div class="seg mt-xs self-start" aria-hidden="true">
+                <button type="button" tabindex="-1" data-s="in" aria-checked="true">In</button>
+                <button type="button" tabindex="-1" data-s="low" aria-checked="false">Low</button>
+                <button type="button" tabindex="-1" data-s="out" aria-checked="false">Out</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="max-w-6xl mx-auto px-md md:px-lg py-xl md:py-16 grid md:grid-cols-2 gap-xl md:gap-16">
+        <div class="flex flex-col gap-md">
+          <h2 class="font-headline text-display-sm md:text-[2.25rem] md:leading-[2.75rem]">Everything the order asks your shop to show</h2>
+          <p lang="hi" class="font-headline text-headline-md text-primary">FSDA आदेश के अनुसार ज़रूरी सारी जानकारी</p>
+          <ul class="grid gap-sm pt-xs">
+            <li class="flex items-start gap-sm text-body-lg"><i data-icon="check_circle" class="text-headline-md text-success mt-[2px]"></i>Drug licence number and licence holder</li>
+            <li class="flex items-start gap-sm text-body-lg"><i data-icon="check_circle" class="text-headline-md text-success mt-[2px]"></i>Registered pharmacist, with photo and registration number</li>
+            <li class="flex items-start gap-sm text-body-lg"><i data-icon="check_circle" class="text-headline-md text-success mt-[2px]"></i>Shop address, photo and Google Maps link</li>
+            <li class="flex items-start gap-sm text-body-lg"><i data-icon="check_circle" class="text-headline-md text-success mt-[2px]"></i>Medicine stock with the date of the last update</li>
+            <li class="flex items-start gap-sm text-body-lg"><i data-icon="check_circle" class="text-headline-md text-success mt-[2px]"></i>Opening hours, phone, WhatsApp and FSDA helpline</li>
+            <li class="flex items-start gap-sm text-body-lg"><i data-icon="check_circle" class="text-headline-md text-success mt-[2px]"></i>English and Hindi, with a Listen button</li>
+          </ul>
+        </div>
+
+        <div class="flex flex-col gap-md">
+          <h2 id="how" class="font-headline text-display-sm md:text-[2.25rem] md:leading-[2.75rem] scroll-mt-lg">Three steps</h2>
+          <ol class="flex flex-col">
+            <li class="flex gap-md pb-lg relative">
+              <span class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-mono text-mono-md shrink-0">1</span>
+              <span class="absolute left-5 top-10 bottom-0 w-px bg-line"></span>
+              <div>
+                <h3 class="text-title-md">Create your account</h3>
+                <p class="text-body-md text-muted">Shop name, mobile number, password. You get your shop ID and website link at once.</p>
+              </div>
+            </li>
+            <li class="flex gap-md pb-lg relative">
+              <span class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-mono text-mono-md shrink-0">2</span>
+              <span class="absolute left-5 top-10 bottom-0 w-px bg-line"></span>
+              <div>
+                <h3 class="text-title-md">Fill your shop details once</h3>
+                <p class="text-body-md text-muted">Licence, pharmacist, address and hours. Your website goes live when you submit.</p>
+              </div>
+            </li>
+            <li class="flex gap-md">
+              <span class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-mono text-mono-md shrink-0">3</span>
+              <div>
+                <h3 class="text-title-md">Print the QR, keep stock fresh</h3>
+                <p class="text-body-md text-muted">Put the A4 poster at your counter. Update stock every week, or confirm it is unchanged in one tap.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="max-w-6xl mx-auto px-md md:px-lg pb-xl md:pb-16">
+        <div class="rounded-xl bg-bar text-on-bar p-lg md:p-xl flex flex-col md:flex-row md:items-center md:justify-between gap-md">
+          <div>
+            <h2 class="font-headline text-headline-lg md:text-display-sm">Start with your shop name</h2>
+            <p class="text-body-md opacity-80">You can fill the rest at your own pace. Your changes are saved as you go.</p>
+          </div>
+          <a href="/admin/signup" class="btn pill-lg bg-white text-primary hover:opacity-90 shrink-0" style="box-shadow: 0 6px 16px rgb(0 0 0 / 0.18)">
+            Make my shop's website
+            <i data-icon="arrow_forward" class="text-headline-md"></i>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="relative overflow-hidden bg-card border-t border-line">
+      <!-- the logo mark, large and faint, as a watermark -->
+      <svg viewBox="45 56 1114 1114" aria-hidden="true" class="absolute -right-16 -bottom-24 w-[22rem] h-[22rem] opacity-[0.06] pointer-events-none"><rect x="539" y="490" width="596" height="680" fill="#112C42"/><circle cx="408" cy="830" r="340" fill="#00C753"/><path d="M623 56 970 660H276Z" fill="#00B2D4"/></svg>
+      <div class="relative max-w-6xl mx-auto px-md md:px-lg pt-xl md:pt-16 pb-lg flex flex-col gap-xl">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-lg">
+          <div class="flex flex-col gap-md max-w-md">
+            <a href="/" class="flex items-center gap-md self-start" aria-label="TriMed Solutions home">
+              <img src="/static/trimed-logo-160.webp" width="135" height="160" alt="" class="w-auto h-16" loading="lazy" decoding="async">
+              <span class="flex flex-col">
+                <span class="font-headline text-headline-lg">TriMed Solutions</span>
+                <span class="text-label-sm text-muted">Medical Shop Website Generation</span>
+              </span>
+            </a>
+            <p class="text-body-md text-muted text-pretty">Licence, pharmacist and weekly medicine stock on one page, with a QR code for your counter. Made from your phone.</p>
+          </div>
+          <nav aria-label="Footer" class="flex flex-wrap items-center gap-xs">
+            <a href="#how" class="btn-ghost pill">How it works</a>
+            <a href="/admin/login" class="btn-ghost pill">Log in</a>
+            <a href="/admin/signup" class="btn-quiet pill">Get started</a>
+          </nav>
+        </div>
+        <div class="pt-md border-t border-line flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-sm text-label-sm text-muted">
+          <p>© 2026 TriMed Solutions. All rights reserved.</p>
+          <a href="#top" class="flex items-center gap-xs self-start sm:self-auto hover:text-primary"><i data-icon="arrow_upward" class="text-body-md"></i>Back to top</a>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="./src/phones.js"></script>
+  </body>
+</html>

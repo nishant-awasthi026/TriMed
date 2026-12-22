@@ -1,0 +1,211 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Same fonts and colours as the shop websites, so owners recognise their own site */
+@font-face { font-family: 'Alata'; src: url('./fonts/alata-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Instrument Sans'; src: url('./fonts/instrument-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Red Hat Mono'; src: url('./fonts/red-hat-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; unicode-range: U+0000-00FF, U+2013-2014; }
+@font-face { font-family: 'Red Hat Mono'; src: url('./fonts/red-hat-mono-latin-ext-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; unicode-range: U+20B9; }
+
+@layer base {
+  :root {
+    --surface: 247 250 249; --card: 255 255 255; --inset: 241 244 243; --raised: 255 255 255;
+    --hover: 235 238 238; --track: 235 238 238; --ink: 24 28 28; --muted: 62 73 72; --line: 190 201 200;
+    --primary: 0 84 84; --on-primary: 255 255 255; --tint: 202 233 232; --on-tint: 65 92 92; --tile: 230 233 232;
+    --bar: 0 84 84; --on-bar: 255 255 255; --bar-chip: 13 110 110; --bar-line: 63 145 144;
+    --bar-active: 255 255 255; --on-bar-active: 0 84 84;
+    --success: 21 128 61; --success-c: 220 252 231; --on-success-c: 20 83 45;
+    --warning-c: 254 243 199; --on-warning-c: 120 53 15; --error-c: 255 218 214; --on-error-c: 147 0 10;
+    --danger: 186 26 26; --danger-c: 255 237 234;
+    --inverse: 45 49 49; --on-inverse: 238 241 240;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-surface text-ink font-body antialiased; }
+  :focus-visible { @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-card; }
+  html[lang='hi'] body *, [lang='hi'] { letter-spacing: 0 !important; }
+}
+
+@layer components {
+  .card { @apply bg-card border border-line rounded-xl; }
+
+  /* Calm buttons: one colour, soft top edge, tinted shadow, sentence case, press on touch-down */
+  .btn {
+    @apply inline-flex items-center justify-center gap-xs select-none;
+    transition: color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out, opacity 120ms ease-out, transform 100ms ease-out;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { @apply opacity-50 cursor-not-allowed; }
+  .btn-primary {
+    @apply btn bg-primary text-on-primary hover:opacity-90;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 6px 16px rgb(var(--primary) / 0.22);
+  }
+  .btn-quiet { @apply btn border border-line bg-raised text-primary hover:bg-hover; }
+  .btn-ghost { @apply btn text-primary hover:bg-hover; }
+  .btn-danger { @apply btn text-danger hover:bg-danger-c; }
+  /* Pill sizes. Round ends steal space from the label, so the label side gets r x (1 - pi/4) back. */
+  .pill { @apply rounded-full text-label-lg; padding: 10px 21px; min-height: 44px; }
+  .pill-lg { @apply rounded-full; padding: 16px 32px; font-size: 1rem; line-height: 1.5rem; font-weight: 500; letter-spacing: -0.015em; }
+  .pill > svg:first-child { margin-inline-start: -4px; }
+  .icon-btn { @apply btn rounded-full w-11 h-11 shrink-0 text-muted hover:bg-hover; }
+
+  .chip { @apply inline-flex items-center gap-xs py-xs rounded-full text-label-sm shrink-0; padding-inline: 10.6px; }
+  .chip > svg:first-child { margin-inline-start: -5.6px; }
+
+  /* Form fields: bordered, labelled, 16px text so phones do not zoom in */
+  .label { @apply block text-label-sm text-muted mb-xs; }
+  .field {
+    @apply block w-full rounded-lg border border-line bg-card px-md text-ink placeholder:text-muted/60
+      focus:border-primary focus:ring-2 focus:ring-primary/25;
+    font-size: max(16px, 1rem); line-height: 1.5rem; min-height: 48px;
+  }
+  textarea.field { @apply py-sm; }
+  /* the app draws its own clear button */
+  input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+  .field[aria-invalid='true'] { @apply border-danger focus:ring-danger/25; }
+  .hint { @apply text-label-sm text-muted mt-xs; }
+  .error { @apply text-label-sm text-danger mt-xs; }
+
+  /* In / Low / Out: one tap, colour shows the state */
+  .seg { @apply inline-grid grid-cols-3 rounded-full bg-track p-[3px] shrink-0; }
+  .seg > button {
+    @apply btn rounded-full h-9 min-w-[2.5rem] px-2 sm:px-sm text-label-sm text-muted;
+  }
+  .seg > button[aria-checked='true'][data-s='in'] { @apply bg-success-c text-on-success-c; box-shadow: 0 1px 2px rgb(var(--success) / 0.25); }
+  .seg > button[aria-checked='true'][data-s='low'] { @apply bg-warning-c text-on-warning-c; box-shadow: 0 1px 2px rgb(120 53 15 / 0.2); }
+  .seg > button[aria-checked='true'][data-s='out'] { @apply bg-error-c text-on-error-c; box-shadow: 0 1px 2px rgb(147 0 10 / 0.2); }
+
+  /* Tabs: one highlight slides; --tab is the open tab, --tabs how many */
+  .tabs { position: relative; isolation: isolate; }
+  .tabs::before {
+    content: ''; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px;
+    width: calc((100% - 8px) / var(--tabs));
+    @apply rounded-full bg-primary;
+    transform: translateX(calc(var(--tab) * 100%));
+    transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* Bottom sheet on phones, centred dialog on bigger screens */
+  .sheet {
+    @apply bg-card text-ink p-0 w-full max-w-lg border-0 shadow-2xl;
+    margin: auto auto 0; max-height: 92dvh; border-radius: 20px 20px 0 0;
+  }
+  .sheet[open] { animation: sheet-up 250ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .sheet::backdrop { background: rgb(24 28 28 / 0.45); }
+  @media (min-width: 640px) {
+    .sheet { margin: auto; border-radius: 20px; }
+    .sheet[open] { animation: rise 220ms ease-out; }
+  }
+
+  .rise { animation: rise 220ms ease-out backwards; }
+  .flash { animation: flash 1400ms ease-out; }
+  .defer-row { content-visibility: auto; contain-intrinsic-size: auto 72px; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+/* Landing page: three phones on a 3D carousel, showing real screenshots of a shop website.
+   --w is the front phone's width; everything else is measured from it.
+   --a turns the whole carousel; each phone sits at --i x 120deg on the circle (0 = front).
+   Position, angle, size and shade all come from sin/cos of that angle, so every move is one smooth orbit. */
+@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+.phones {
+  --w: clamp(150px, 40vw, 218px);
+  position: relative; height: calc(var(--w) * 2.36);
+  perspective: 1400px; perspective-origin: 50% 35%;
+  /* src/phones.js moves --a; the turn itself is this transition. Vertical swipes still scroll the page. */
+  transition: --a var(--spin, 1.4s) cubic-bezier(0.65, 0, 0.25, 1);
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.phones.is-dragging { transition: none; cursor: grabbing; }
+.phones-stage {
+  position: absolute; inset: 0; transform-style: preserve-3d;
+  transform: rotateX(calc(var(--p) * 14deg)) translateY(calc(var(--p) * -12px));
+}
+.phone-slot {
+  --phi: calc(var(--a) + var(--i, 0) * 120deg);
+  --rx: calc(var(--w) * (0.69 + var(--p) * 0.12));
+  position: absolute; left: 50%; top: 50%; width: var(--w); transform-style: preserve-3d;
+  transform: translate(-50%, -50%)
+    translate3d(calc(sin(var(--phi)) * var(--rx)), 0, calc((cos(var(--phi)) - 1) * 120px))
+    rotateY(calc(sin(var(--phi)) * (-30deg - var(--p) * 8deg)))
+    scale(calc(0.86 + 0.07 * (cos(var(--phi)) + 1)));
+}
+.phone {
+  position: relative; aspect-ratio: 9 / 19.5; border-radius: calc(var(--w) * 0.17);
+  background: #16201f; padding: calc(var(--w) * 0.035);
+  box-shadow: inset 0 0 0 1.5px #3a4646, inset 0 0 0 3px #0b1110,
+    0 2px 4px rgb(0 0 0 / 0.12), 0 24px 48px -12px rgb(var(--primary) / 0.35), 0 40px 80px -24px rgb(0 0 0 / 0.3);
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* side buttons */
+.phone::before, .phone::after { content: ''; position: absolute; width: 3px; border-radius: 2px; background: #2a3534; }
+.phone::before { right: -2px; top: 22%; height: 12%; }
+.phone::after { left: -2px; top: 18%; height: 7%; box-shadow: 0 calc(var(--w) * 0.12) 0 #2a3534; }
+.phone-screen {
+  position: relative; height: 100%; overflow: hidden; background: rgb(var(--surface));
+  border-radius: calc(var(--w) * 0.135); isolation: isolate;
+}
+/* phones further back are a little darker, which sells the depth */
+.phone-screen::after {
+  content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: #0b1110; opacity: calc((1 - cos(var(--phi))) * 0.11);
+}
+.phone-status {
+  position: absolute; inset: 0 0 auto; height: calc(var(--w) * 0.11); z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--w) * 0.09);
+  background: rgb(var(--bar)); color: #fff; font: 600 calc(var(--w) * 0.05) / 1 'Instrument Sans', sans-serif;
+}
+.phone-status::after { /* battery */
+  content: ''; width: calc(var(--w) * 0.075); height: calc(var(--w) * 0.036); border-radius: 2px;
+  background: linear-gradient(90deg, #fff 70%, rgb(255 255 255 / 0.35) 70%);
+}
+.phone-island {
+  position: absolute; z-index: 3; left: 50%; top: calc(var(--w) * 0.025); transform: translateX(-50%);
+  width: 32%; height: calc(var(--w) * 0.07); border-radius: 999px; background: #0b1110;
+}
+.phone-view { position: absolute; inset: calc(var(--w) * 0.11) 0 0; overflow: hidden; container-type: size; }
+.phone-view img { display: block; width: 100%; height: auto; will-change: transform; -webkit-user-drag: none; pointer-events: none; }
+.phone-slot:hover .phone { transform: translateZ(40px) translateY(-6px); }
+.phones.is-dragging .phone-slot .phone { transform: none; }
+.phones-label { @apply btn rounded-full px-sm py-xs text-muted hover:bg-hover; transition: color 300ms ease-out, background-color 300ms ease-out; }
+.phones-label[aria-pressed='true'] { @apply bg-tint text-on-tint; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The front phone's screen scrolls down its page once it has arrived; leaving, it glides back to the top */
+  .phone-view img { transition: transform 1s cubic-bezier(0.45, 0, 0.25, 1); }
+  .phone-slot.is-front .phone-view img {
+    transform: translateY(calc(-100% + 100cqh));
+    transition: transform 3s cubic-bezier(0.45, 0, 0.25, 1) 1.4s;
+  }
+  .phone-slot .phone { animation: phone-in 900ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--in, 0s) backwards; }
+  /* Scrolling the page tilts the phones back and fans them out (browsers without scroll timelines keep the still pose) */
+  @supports (animation-timeline: scroll()) {
+    .phones-stage { animation: phones-fan linear both; animation-timeline: scroll(root); animation-range: 0 520px; }
+  }
+}
+@keyframes phone-in { from { opacity: 0; transform: translateY(48px) rotateX(18deg); } }
+@keyframes phones-fan { to { --p: 1; } }
+
+/* Insight page: bars grow from their baseline once; active cities pulse on the map */
+.grow-bar { transform-origin: bottom; animation: grow-y 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.grow-bar-x { transform-origin: left; animation: grow-x 700ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .map-pulse { transform-box: fill-box; transform-origin: center; animation: map-pulse 2.4s ease-out infinite; }
+}
+.map-pulse { opacity: 0; }
+@keyframes map-pulse { from { transform: scale(1); opacity: 0.45; } to { transform: scale(2.1); opacity: 0; } }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes flash { from { background-color: rgb(var(--tint)); } }
+@keyframes menu { from { opacity: 0; transform: scale(0.95); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0s !important; animation-duration: 0s !important; scroll-behavior: auto !important; }
+  /* the phone screens cannot auto-scroll here, so a finger or mouse wheel can scroll them instead */
+  .phone-view { overflow-y: auto; scrollbar-width: none; }
+}
